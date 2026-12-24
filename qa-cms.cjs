@@ -100,13 +100,13 @@ test('content publishes durably through GitHub; stale edits cannot overwrite new
 test('uploads accept photos, reject active content and oversized files, and choose their own path', async () => {
   const cms = fixture(), cookie = await cms.login();
   const png = fs.readFileSync('assets/reference.png');
-  assert.ok(png.length < 2*1024*1024);
-  const uploaded = await cms.request('media','POST',{data:png.toString('base64'),name:'../../api/evil.js'},{cookie});
+  const largePhoto = Buffer.concat([png, Buffer.alloc(3*1024*1024 - png.length)]);
+  const uploaded = await cms.request('media','POST',{data:largePhoto.toString('base64'),name:'../../api/evil.js'},{cookie});
   assert.equal(uploaded.statusCode,201);
   assert.match(uploaded.body.src,/^assets\/uploads\/[a-f0-9-]+\.png$/);
   assert.equal((await cms.request('media','POST',{data:Buffer.from('<svg onload="alert(1)"/>').toString('base64')},{cookie})).statusCode,400);
   assert.equal((await cms.request('media','POST',{data:'not base64'},{cookie})).statusCode,400);
-  assert.equal((await cms.request('media','POST',{data:Buffer.alloc(2*1024*1024+1).toString('base64')},{cookie})).statusCode,413);
+  assert.equal((await cms.request('media','POST',{data:Buffer.alloc(4*1024*1024).toString('base64')},{cookie})).statusCode,413);
   assert.equal(cms.calls.length,1);
 });
 test('content validation prevents unsafe URLs, invalid categories, oversized fields and broken structures', () => {

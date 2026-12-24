@@ -61,7 +61,7 @@
     return `<div class="photo-preview${crop ? ' cropped' : ''}"${crop ? ` style="aspect-ratio:${crop.w}/${crop.h}"` : ''}><img src="${esc(src)}" alt="${esc(image.alt)}"${style}></div>`;
   }
   function imageEditor(image, path, scope = 'page') {
-    return `<div class="image-editor" data-image-editor="${path}" data-scope="${scope}"><div data-photo-path="${path}" data-scope="${scope}">${photo(image)}</div><div class="image-toolbar"><label class="secondary upload-label">Upload photo<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="${path}" data-scope="${scope}"></label><p class="image-caption">PNG, JPG, or WebP · up to 2 MB</p></div><details><summary>Photo details</summary>${field('Image address', path + '.src', image.src, {max:2048, scope, hint:'Use a direct https link to a photo.'})}${field('Describe this photo', path + '.alt', image.alt, {max:300, scope, hint:'A short description helps visitors using screen readers.'})}</details></div>`;
+    return `<div class="image-editor" data-image-editor="${path}" data-scope="${scope}"><div data-photo-path="${path}" data-scope="${scope}">${photo(image)}</div><div class="image-toolbar"><label class="secondary upload-label">Upload photo<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="${path}" data-scope="${scope}"></label><p class="image-caption">PNG, JPG, or WebP · large photos are optimized automatically</p></div><details><summary>Photo details</summary>${field('Image address', path + '.src', image.src, {max:2048, scope, hint:'Use a direct https link to a photo.'})}${field('Describe this photo', path + '.alt', image.alt, {max:300, scope, hint:'A short description helps visitors using screen readers.'})}</details></div>`;
   }
   function card(title, intro, body) {return `<section class="editor-card"><h2>${title}</h2>${intro ? `<p>${intro}</p>` : ''}${body}</section>`;}
   function renderProjects() {
@@ -115,18 +115,47 @@
     if (draftDirty && !confirm('Discard the changes to this project?')) return;
     draftDirty = false;$('#project-editor').close();draft = null;
   }
+  // Leave room for base64 and JSON in the serverless request.
+  async function preparePhoto(file) {
+    const targetBytes = 3 * 1024 * 1024;
+    if (file.size <= targetBytes) return file;
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    try {
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      const longest = Math.max(image.naturalWidth, image.naturalHeight);
+      let scale = Math.min(1, 3840 / longest);
+      while (scale * longest >= 1) {
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        // Browsers without WebP encoding fall back to PNG, preserving transparency.
+        const photo = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', 0.9));
+        if (photo && photo.size <= targetBytes) return photo;
+        scale *= 0.8;
+      }
+      throw new Error('Unable to encode image');
+    } catch {
+      throw new Error('This browser could not process the photo. Try exporting it as a smaller JPG or PNG.');
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
   async function upload(input) {
     const file = input.files[0];if (!file) return;
-    if (file.size > 2 * 1024 * 1024) {alert('Choose a photo smaller than 2 MB.');input.value = '';return;}
     if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {alert('Choose a JPG, PNG, or WebP photo. Export HEIC photos as JPG first.');input.value = '';return;}
     state.busy = true;refreshState();
     const label = input.closest('label');const originalText = label.firstChild.textContent;label.firstChild.textContent = 'Uploading…';
     try {
-      const data = await new Promise((resolve,reject) => {const reader = new FileReader();reader.onload = () => resolve(reader.result.split(',')[1]);reader.onerror = () => reject(new Error('The photo could not be read.'));reader.readAsDataURL(file);});
+      const prepared = await preparePhoto(file);
+      const data = await new Promise((resolve,reject) => {const reader = new FileReader();reader.onload = () => resolve(reader.result.split(',')[1]);reader.onerror = () => reject(new Error('The photo could not be read.'));reader.readAsDataURL(prepared);});
       const result = await api('media','POST',{data});
       const target = input.dataset.scope === 'draft' ? draft : current();
       const image = get(target,input.dataset.upload);image.src = result.src;delete image.crop;
-      previews.set(result.src,'data:' + file.type + ';base64,' + data);
+      previews.set(result.src,'data:' + prepared.type + ';base64,' + data);
       changed(input.dataset.scope);updatePhotographs();
       const link = input.closest('[data-image-editor]').querySelector('input[data-field$=".src"]');if (link) link.value = result.src;
       message('Photo uploaded. Publish your changes when you’re ready.');

@@ -31,7 +31,7 @@
   "studios": {
     "arkimade": {
       "heroTitle": "Discover space you\ntruly belong in",
-      "heroDescription": "Experience more than a house: find a sanctuary\n where your journey unfolds, rich with comfort\n and endless possibilities.",
+      "heroDescription": "Homes shaped by natural light, the landscape and the way you live.",
       "heroButton": "PLAN YOUR PROJECT",
       "heroCaption": "ARCHITECTURE FOR THE WAY YOU LIVE",
       "projectsTitle": "Selected projects",
@@ -46,14 +46,8 @@
           "type": "Villa",
           "description": "An illustrative study in restraint. Warm timber, textured stone and generous glazing bring the landscape into the home. The low roof creates a protected threshold between intimate interiors and the open garden.",
           "image": {
-            "src": "assets/reference.png",
-            "alt": "Low stone pavilion with full height glazing and warm timber details",
-            "crop": {
-              "x": 101,
-              "y": 760,
-              "w": 237,
-              "h": 237
-            }
+            "src": "assets/made/1600047509807-ba8f99d2cdde.jpg",
+            "alt": "Timber-clad entrance framed by white walls and a low garden"
           },
           "categories": [
             "housing",
@@ -68,14 +62,8 @@
           "type": "Villa",
           "description": "An illustrative courtyard concept organised around a reflecting pool, exploring the meeting of architecture and horizon. Deep overhangs temper the light while open living spaces follow the rhythm of the water.",
           "image": {
-            "src": "assets/reference.png",
-            "alt": "Contemporary courtyard home beside a long reflecting pool at sunset",
-            "crop": {
-              "x": 354,
-              "y": 760,
-              "w": 237,
-              "h": 237
-            }
+            "src": "assets/made/1613490493576-7fde63acd811.jpg",
+            "alt": "A shaded terrace overlooking a blue pool"
           },
           "categories": [
             "housing",
@@ -90,14 +78,8 @@
           "type": "Villa",
           "description": "An illustrative vertical home with room to breathe. Layered terraces and planted edges offer privacy while keeping the house connected to its surroundings.",
           "image": {
-            "src": "assets/reference.png",
-            "alt": "Three level white modernist residence with recessed terraces and green planting",
-            "crop": {
-              "x": 607,
-              "y": 760,
-              "w": 236,
-              "h": 237
-            }
+            "src": "assets/made/1600596542815-ffad4c1539a9.jpg",
+            "alt": "Stepped white villa with glass balconies and a curved pool"
           },
           "categories": [
             "housing",
@@ -134,24 +116,12 @@
       "footerText": "Architecture shaped around you.",
       "footerNote": "Concept portfolio · architecture",
       "heroImage": {
-        "src": "assets/reference.png",
-        "alt": "Dark contemporary residence with glass balconies, landscaped steps and mature trees",
-        "crop": {
-          "x": 65,
-          "y": 213,
-          "w": 817,
-          "h": 378
-        }
+        "src": "assets/made/1600585154340-be6161a56a0c.jpg",
+        "alt": "A timber and glass home lit from within at dusk"
       },
       "studioImage": {
-        "src": "assets/reference.png",
-        "alt": "Sculptural cream stone villa framed by trees and evening light",
-        "crop": {
-          "x": 359,
-          "y": 1156,
-          "w": 484,
-          "h": 294
-        }
+        "src": "assets/made/1600607688969-a5bfcd646154.jpg",
+        "alt": "Sunlit garden sheltered by a mature tree and timber façades"
       },
       "staffTitle": "Different minds.\nShared intention.",
       "staffIntro": "Thoughtful spaces begin with a conversation. Meet the people who bring curiosity, care, and a considered eye to every project.",

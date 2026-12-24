@@ -132,10 +132,10 @@ module.exports = async function cms(req, res) {
       return send(200, {sha:saved.content.sha, commit:saved.commit.sha, message:'Changes saved. The live website will update when Vercel finishes deploying.'});
     }
     if (action === 'media' && req.method === 'POST') {
-      const input = await body(req, 2900000);
+      // A 3 MiB optimized photo expands to 4 MiB in base64, plus JSON framing.
+      const input = await body(req, 4 * 1024 * 1024 + 1024);
       if (typeof input?.data !== 'string' || !/^[A-Za-z0-9+/]*={0,2}$/.test(input.data) || input.data.length % 4 !== 0) throw error(400, 'The photo could not be read. Please select it again.');
       const bytes = Buffer.from(input.data, 'base64');
-      if (bytes.length > 2 * 1024 * 1024) throw error(413, 'Choose a photo smaller than 2 MB.');
       const extension = mediaType(bytes);
       const file = 'assets/uploads/' + crypto.randomUUID() + '.' + extension;
       if (settings.storage === 'blob') {

@@ -10,7 +10,7 @@ The owner edits both studios at **https://arkimadearkimaison.vercel.app/admin** 
 4. Add or edit your information. In a project, choose **Keep changes** to close its editor.
 5. Choose **Publish changes** to save online.
 
-Staff profiles contain a name, role, and biography. Project photos accept JPG, PNG, or WebP up to 2 MB. Email, phone, and address appear in the public footers. Blank contact fields are hidden.
+Staff profiles contain a name, role, and biography. Upload JPG, PNG, or WebP photos. The editor automatically optimizes files over 3 MiB before uploading, which can reduce resolution and remove metadata. The original on your device stays unchanged. Email, phone, and address appear in the public footers. Blank contact fields are hidden.
 
 The CMS has no welcome-page editor, backup download, or demo mode. Sign-in is required to edit. Unpublished edits remain in the open editor; publish before closing it. The existing project enquiry form downloads a brief and does not send email.
 

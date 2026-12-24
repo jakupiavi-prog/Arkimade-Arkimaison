@@ -78,7 +78,7 @@ html.is-studio-leaving .studio-selector{transition:filter .6s,transform 1s;filte
 .made-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#f3f4ef55,#f3f4ef22),radial-gradient(ellipse at 50% 48%,#fffffff0 0%,#f8f9f0b8 35%,#f2f5ec33 75%)}
 .made-facade{position:absolute;inset:0;display:grid;grid-template-rows:repeat(4,1fr)}
 .made-slab{background:linear-gradient(165deg,#eeeee8,#d9ddd4);box-shadow:inset 0 1px #ffffff99,inset 0 -18px 44px #7c857212;animation:made-slab-slide .8s calc(.1s + var(--slab)*.085s) cubic-bezier(.76,0,.2,1) both}
-.made-slab:nth-child(even){background:linear-gradient(165deg,#e1e4db,#f0f0e9)}
+.made-slab:nth-child(even){--travel:104%;background:linear-gradient(165deg,#e1e4db,#f0f0e9)}
 .made-signature{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;padding:26px}
 .made-signature strong{font:400 clamp(3.5rem,9vw,8rem)/1.1 Georgia,'Times New Roman',serif;letter-spacing:-.055em;animation:maison-name-in .75s .23s cubic-bezier(.2,.7,.25,1) both}
 .made-overline,.made-caption{font:400 12px/1.7 Arial,Helvetica,sans-serif;letter-spacing:.16em;animation:maison-detail-in .6s .48s both}
@@ -90,7 +90,7 @@ html.is-studio-leaving .studio-selector{transition:filter .6s,transform 1s;filte
 .studio-transition--made.is-entering .made-signature{animation:maison-signature-out .65s .05s both}
 .studio-transition--made.is-entering .made-signature>*{animation:none}
 .made-arriving .hero-copy{animation:maison-page-in 1s .3s both}
-@keyframes made-slab-slide{0%,12%{transform:translateX(0)}100%{transform:translateX(-104%)}}
+@keyframes made-slab-slide{0%,12%{transform:translateX(0)}100%{transform:translateX(var(--travel,-104%))}}
 @keyframes made-camera-in{from{transform:scale(1.04)}to{transform:scale(1.13)}}
 @media(max-width:600px){.made-scene-image{object-position:58% center}.made-signature{gap:18px}.made-signature strong{font-size:clamp(3.4rem,12vw,5rem)}.made-overline{font-size:9px;letter-spacing:.2em}.made-caption{font-size:11px}}
 .transition-logo{display:block;width:clamp(64px,7vw,96px);height:auto;aspect-ratio:1;object-fit:contain;border:1px solid #ffffff24;box-shadow:0 12px 36px #0003;animation:maison-detail-in .6s .15s both}

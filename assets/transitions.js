@@ -28,7 +28,7 @@
         + '<div class="maison-signature"><img class="transition-logo transition-logo--maison" src="assets/arkimaison-logo.png" alt="Arkimaison"></div>'
         + '<div class="maison-grain"></div>';
     } else {
-      overlay.innerHTML = '<div class="made-scene"><img class="made-scene-image" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=85" alt="" decoding="async" fetchpriority="high"></div>'
+      overlay.innerHTML = '<div class="made-scene"><img class="made-scene-image" src="assets/made/1600585154340-be6161a56a0c.jpg" alt="" decoding="async" fetchpriority="high"></div>'
         + '<div class="made-facade">' + [0,1,2,3].map(i => '<div class="made-slab" style="--slab:'+i+'"></div>').join('') + '</div>'
         + '<div class="made-signature"><img class="transition-logo transition-logo--made" src="assets/arkimade-logo.png" alt="Arkimade"></div>';
     }
