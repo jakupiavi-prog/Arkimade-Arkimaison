@@ -60,9 +60,48 @@
     const style = crop ? ` style="width:${924 / crop.w * 100}%;left:${-crop.x / crop.w * 100}%;top:${-crop.y / crop.h * 100}%"` : '';
     return `<div class="photo-preview${crop ? ' cropped' : ''}"${crop ? ` style="aspect-ratio:${crop.w}/${crop.h}"` : ''}><img src="${esc(src)}" alt="${esc(image.alt)}"${style}></div>`;
   }
-  function imageEditor(image, path, scope = 'page') {
-    return `<div class="image-editor" data-image-editor="${path}" data-scope="${scope}"><div data-photo-path="${path}" data-scope="${scope}">${photo(image)}</div><div class="image-toolbar"><label class="secondary upload-label">Upload photo<input type="file" accept="image/jpeg,image/png,image/webp" data-upload="${path}" data-scope="${scope}"></label><p class="image-caption">PNG, JPG, or WebP · large photos are optimized automatically</p></div><details><summary>Photo details</summary>${field('Image address', path + '.src', image.src, {max:2048, scope, hint:'Use a direct https link to a photo.'})}${field('Describe this photo', path + '.alt', image.alt, {max:300, scope, hint:'A short description helps visitors using screen readers.'})}</details></div>`;
+  function galleryEditor() {
+    const rows = draft.photos.map((image,i) => {
+      const path = 'photos.' + i;
+      const action = (key,label,disabled=false) => `<button type="button" class="quiet" data-action="${key}" data-index="${i}"${disabled?' disabled':''}>${label}</button>`;
+      return `<article class="gallery-row">
+        <div data-photo-path="${path}" data-scope="draft">${photo(image)}</div>
+        <div><strong>${i ? 'Photo ' + (i+1) : 'Cover photo'}</strong>
+          <div class="gallery-actions">
+            <label class="quiet upload-label">Replace<input type="file" data-upload="${i}" accept="image/jpeg,image/png,image/webp"></label>
+            ${i ? action('cover','Make cover') : ''}
+            ${draft.photos.length > 1 ? action('up','Earlier',!i)+action('down','Later',i===draft.photos.length-1)+action('remove','Remove') : ''}
+          </div>
+          <details><summary>Photo details</summary>
+            ${field('Image address',path+'.src',image.src,{scope:'draft',max:2048})}
+            ${field('Describe this photo',path+'.alt',image.alt,{scope:'draft',max:300})}
+          </details>
+        </div>
+      </article>`;
+    }).join('');
+    return `<h3>Project photos</h3><p>Choose several photos at once. The first appears on the project card.</p>
+      ${rows}<label class="secondary upload-label">Add photos<input type="file" multiple data-upload="add" accept="image/jpeg,image/png,image/webp"></label>
+      <p class="image-caption" role="status">JPG, PNG or WebP · Large photos are optimized automatically.</p>`;
   }
+  function refreshGallery() {
+    $('#project-gallery').innerHTML = galleryEditor();
+    changed('draft');
+  }
+  $('#project-fields').addEventListener('click', event => {
+    const button = event.target.closest('[data-action]');
+    if (!button || state.busy) return;
+    const {action,index} = button.dataset;
+    const i = Number(index);
+    const photos = draft.photos;
+    if (action === 'remove') {
+      if (!confirm('Remove this photo from the project?')) return;
+      photos.splice(i,1);
+    } else {
+      const next = action === 'cover' ? 0 : i + (action === 'up' ? -1 : 1);
+      photos.splice(next,0,photos.splice(i,1)[0]);
+    }
+    refreshGallery();
+  });
   function card(title, intro, body) {return `<section class="editor-card"><h2>${title}</h2>${intro ? `<p>${intro}</p>` : ''}${body}</section>`;}
   function renderProjects() {
     const page = current();
@@ -103,11 +142,12 @@
   }
   function openProject(index) {
     projectIndex = index;
-    draft = index >= 0 ? structuredClone(current().projects[index]) : {name:'',subtitle:'',area:'',floors:'',type:state.page === 'arkimade' ? 'Architecture' : 'Interior design',description:'',image:structuredClone(current().heroImage),categories:[]};
+    draft = index >= 0 ? structuredClone(current().projects[index]) : {name:'',subtitle:'',area:'',floors:'',type:state.page === 'arkimade' ? 'Architecture' : 'Interior design',description:'',image:{src:'',alt:''},categories:[]};
     draftDirty = false;
+    draft.photos = [draft.image, ...(draft.gallery || [])];
     const f = (label,path,options = {}) => field(label,path,get(draft,path),{...options,scope:'draft'});
     $('#project-editor-title').textContent = index < 0 ? 'A new project' : 'Edit project';
-    $('#project-fields').innerHTML = f('Project name','name',{required:true,max:160}) + imageEditor(draft.image,'image','draft') + f('Short caption','subtitle',{max:400}) + '<div class="field-grid">' + f('Area or room','area',{max:120,hint:'For example: 300 m² or Living room.'}) + f('Levels or project stage','floors',{max:120,hint:'For example: Two storeys or Completed.'}) + '</div>' + f('Project type','type',{max:120,hint:'For example: Villa, Office, or Interior design.'}) + (state.page === 'arkimade' ? '<fieldset class="category-options"><legend>Show in these categories</legend>' + categories.map(([key,label]) => `<label><input type="checkbox" value="${key}" data-category${draft.categories.includes(key) ? ' checked' : ''}> ${label}</label>`).join('') + '</fieldset>' : '') + f('The story behind this project','description',{rows:5,max:6000});
+    $('#project-fields').innerHTML = f('Project name','name',{required:true,max:160}) + '<section class="image-editor" id="project-gallery">' + galleryEditor() + '</section>' + f('Short caption','subtitle',{max:400}) + '<div class="field-grid">' + f('Area or room','area',{max:120,hint:'For example: 300 m² or Living room.'}) + f('Levels or project stage','floors',{max:120,hint:'For example: Two storeys or Completed.'}) + '</div>' + f('Project type','type',{max:120,hint:'For example: Villa, Office, or Interior design.'}) + (state.page === 'arkimade' ? '<fieldset class="category-options"><legend>Show in these categories</legend>' + categories.map(([key,label]) => `<label><input type="checkbox" value="${key}" data-category${draft.categories.includes(key) ? ' checked' : ''}> ${label}</label>`).join('') + '</fieldset>' : '') + f('The story behind this project','description',{rows:5,max:6000});
     $('#project-editor').showModal();refreshState();
   }
   function closeProject() {
@@ -145,22 +185,43 @@
     }
   }
   async function upload(input) {
-    const file = input.files[0];if (!file) return;
-    if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {alert('Choose a JPG, PNG, or WebP photo. Export HEIC photos as JPG first.');input.value = '';return;}
+    const files = Array.from(input.files);
+    if (!files.length || state.busy) return;
+    if (files.some(file => !['image/jpeg','image/png','image/webp'].includes(file.type))) {
+      alert('Choose JPG, PNG or WebP photos. Export HEIC photos as JPG first.');
+      input.value = '';return;
+    }
     state.busy = true;refreshState();
-    const label = input.closest('label');const originalText = label.firstChild.textContent;label.firstChild.textContent = 'Uploading…';
+    const gallery = $('#project-gallery');
+    const status = gallery.querySelector('[role="status"]');
+    const adding = input.dataset.upload === 'add';
+    let completed = 0;
     try {
-      const prepared = await preparePhoto(file);
-      const data = await new Promise((resolve,reject) => {const reader = new FileReader();reader.onload = () => resolve(reader.result.split(',')[1]);reader.onerror = () => reject(new Error('The photo could not be read.'));reader.readAsDataURL(prepared);});
-      const result = await api('media','POST',{data});
-      const target = input.dataset.scope === 'draft' ? draft : current();
-      const image = get(target,input.dataset.upload);image.src = result.src;delete image.crop;
-      previews.set(result.src,'data:' + prepared.type + ';base64,' + data);
-      changed(input.dataset.scope);updatePhotographs();
-      const link = input.closest('[data-image-editor]').querySelector('input[data-field$=".src"]');if (link) link.value = result.src;
-      message('Photo uploaded. Publish your changes when you’re ready.');
-    } catch (failure) {alert(failure.message);message(failure.message,true);}
-    finally {state.busy = false;refreshState();label.firstChild.textContent = originalText;input.value = '';}
+      for (const file of files) {
+        status.textContent = 'Uploading photo ' + (completed+1) + ' of ' + files.length + '…';
+        const prepared = await preparePhoto(file);
+        const data = await new Promise((resolve,reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(',')[1]);
+          reader.onerror = () => reject(new Error('The photo could not be read.'));
+          reader.readAsDataURL(prepared);
+        });
+        const result = await api('media','POST',{data});
+        previews.set(result.src, URL.createObjectURL(prepared));
+        const image = {src:result.src,alt:''};
+        if (!adding) draft.photos[Number(input.dataset.upload)] = image;
+        else if (!draft.photos[0].src) draft.photos[0] = image;
+        else draft.photos.push(image);
+        completed++;
+        draftDirty = true;
+      }
+    } catch (failure) {
+      alert('Uploaded ' + completed + ' of ' + files.length + '. ' + failure.message);
+    } finally {
+      state.busy = false;
+      if (completed) refreshGallery();
+      else {input.value = '';status.textContent = 'Upload failed. Please try again.';refreshState();}
+    }
   }
   document.addEventListener('input', event => {
     const input = event.target;
@@ -213,6 +274,13 @@
   });
   $('#project-form').addEventListener('submit', event => {
     event.preventDefault();if (state.busy) return;
+    if (draft.photos.some(image => !image.src.trim())) {
+      alert('Add a photo or enter its image address before saving.');return;
+    }
+    const {photos} = draft;
+    draft.image = photos[0];
+    draft.gallery = photos.slice(1);
+    delete draft.photos;
     if (projectIndex < 0) current().projects.push(draft);else current().projects[projectIndex] = draft;
     draftDirty = false;draft = null;$('#project-editor').close();changed();render();
   });

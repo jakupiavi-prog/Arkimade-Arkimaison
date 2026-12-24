@@ -54,3 +54,7 @@ An optional legacy GitHub-backed publication mode remains available when `CMS_ST
 Choose a studio, then **Staff**. Add names, roles, and biographies. Use **Move up** and **Move down** to set the order and **Publish changes** to save.
 
 Contact details appear inside the footer of each studio’s main page and Staff page, and in the welcome page footer. Update them once under **Contact**. 
+
+### Project slideshows
+
+In either studio, open a project and choose **Add photos**. Select one or more files. Use **Make cover** to choose the project card image, **Earlier** or **Later** to set the order, and **Photo details** to add descriptions. Choose **Keep changes**, then **Publish changes**. Visitors can open a project and use the arrows, swipe, or select **Play**. Single photos appear without slideshow controls.

@@ -23,13 +23,77 @@ document.querySelectorAll('dialog').forEach(dialog => {
     if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dialog.close();
   });
 });
+function projectGallery(project, node) {
+  const images = [project.image, ...(project.gallery || [])];
+  const frame = node('div','','project-gallery');
+  const picture = node('div');
+  const photo = node('img');
+  const count = node('span');
+  const play = node('button','Play');
+  const dialog = $('#project-dialog');
+  let index = 0, timer;
+  picture.append(photo);
+  frame.append(picture);
+  function show(step) {
+    index = (index + step + images.length) % images.length;
+    const image = images[index];
+    picture.className = image.crop ? 'crop' : 'crop cms-photo';
+    for (const [key,value] of Object.entries(image.crop || {})) picture.style.setProperty('--'+key,value);
+    photo.src = image.src;
+    photo.alt = image.alt || project.name + ' — photo ' + (index+1);
+    count.textContent = (index+1) + ' / ' + images.length;
+  }
+  show(0);
+  if (images.length === 1) return frame;
+  const controls = node('div','','slide-controls');
+  const previous = node('button','←'), next = node('button','→');
+  previous.setAttribute('aria-label','Previous photo');
+  next.setAttribute('aria-label','Next photo');
+  count.setAttribute('aria-live','polite');
+  controls.append(previous,count,next,play);
+  frame.append(controls);
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    play.textContent = 'Play';
+    count.setAttribute('aria-live','polite');
+  }
+  function move(step) {stop();show(step);}
+  previous.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  play.onclick = () => {
+    if (timer) return stop();
+    play.textContent = 'Pause';
+    count.setAttribute('aria-live','off');
+    timer = setInterval(() => show(1),4000);
+  };
+  function onKey(event) {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      move(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  }
+  dialog.addEventListener('keydown',onKey);
+  dialog.addEventListener('close',() => {
+    stop();
+    dialog.removeEventListener('keydown',onKey);
+  },{once:true});
+  let start;
+  picture.addEventListener('touchstart',e => {start = e.touches.length === 1 ? e.touches[0] : null;},{passive:true});
+  picture.addEventListener('touchend',e => {
+    if (!start) return;
+    const end = e.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    if (Math.abs(dx) > Math.max(40,Math.abs(end.clientY-start.clientY))) move(dx < 0 ? 1 : -1);
+    start = null;
+  });
+  return frame;
+}
 document.querySelectorAll('[data-project]').forEach(button=>button.addEventListener('click',()=>{
   const project=projects[Number(button.dataset.project)];
   if (!project) return;
   const node=(tag,text,className)=>{const element=document.createElement(tag);if(text)element.textContent=text;if(className)element.className=className;return element;};
-  const picture=node('div','','crop'+(project.image.crop?'':' cms-photo'));
-  if(project.image.crop)for(const [key,value] of Object.entries(project.image.crop))picture.style.setProperty('--'+key,value);
-  const photo=node('img');photo.src=project.image.src;photo.alt=project.image.alt;picture.append(photo);
+  const picture=projectGallery(project,node);
   const detail=node('div','','project-detail');
   detail.append(node('span',interior?'INTERIOR DESIGN':'ARCHITECTURE','eyebrow'),node('h2',project.name),node('p',project.description));
   const meta=node('div','','detail-meta');

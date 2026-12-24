@@ -88,14 +88,31 @@ test('content publishes durably through GitHub; stale edits cannot overwrite new
   assert.equal(opened.statusCode,200);
   const edited = opened.body.content;
   edited.studios.arkimade.heroTitle = 'Architecture with a new perspective';
+  edited.studios.arkimade.projects[0].gallery = [edited.studios.arkimade.studioImage,edited.studios.arkimade.heroImage];
   edited.studios.arkimaison.projects.push({...edited.studios.arkimaison.projects[0],name:'New interior'});
   const published = await cms.request('content','PUT',{content:edited,sha:opened.body.sha},{cookie});
   assert.equal(published.statusCode,200);
   assert.equal(cms.saved().studios.arkimaison.projects.length,4);
+  assert.deepEqual(cms.saved().studios.arkimade.projects[0].gallery,edited.studios.arkimade.projects[0].gallery);
   assert.equal(cms.saved().studios.arkimade.heroTitle,edited.studios.arkimade.heroTitle);
   assert.equal((await cms.request('content','PUT',{content:edited,sha:opened.body.sha},{cookie})).statusCode,409);
   assert.equal((await cms.request('content','PUT',{content:edited,sha:'invalid'},{cookie})).statusCode,400);
   assert.equal(JSON.parse(cms.calls[1].options.body).branch,'main');
+});
+test('both studios render ordered slides and validate every gallery image', () => {
+  for (const brand of ['arkimade','arkimaison']) {
+    const seed = clone(), studio = seed.studios[brand], project = studio.projects[0];
+    project.gallery = [studio.heroImage,studio.studioImage];
+    const file = brand + '.html';
+    const html = render(fs.readFileSync(file,'utf8'),validateContent(seed),file);
+    const projects = JSON.parse(html.match(/<script id="studio-data" type="application\/json">(.+?)<\/script>/)[1]);
+    assert.deepEqual(projects[0].gallery,project.gallery);
+    assert.equal(projects[1].gallery,undefined);
+    project.gallery.push({src:'javascript:alert(1)',alt:''});
+    assert.throws(() => validateContent(seed));
+    project.gallery = 'invalid';
+    assert.throws(() => validateContent(seed));
+  }
 });
 test('uploads accept photos, reject active content and oversized files, and choose their own path', async () => {
   const cms = fixture(), cookie = await cms.login();
