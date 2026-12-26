@@ -18,13 +18,16 @@
       card.hidden = category !== 'all' && !categories.includes(category);
       if (!card.hidden) count++;
     });
-    status.textContent = count + (count === 1 ? ' project' : ' projects');
+    status.textContent = count + (document.documentElement.lang === 'sq'
+      ? (count === 1 ? ' projekt' : ' projekte')
+      : (count === 1 ? ' project' : ' projects'));
     status.hidden = false;
     empty.hidden = count > 0;
     empty.querySelector('[data-empty-category]').textContent = selectedLabel;
   }
 
   categorySelect.addEventListener('change', selectFilter);
+  document.addEventListener('languagechange', selectFilter);
   inquiry.addEventListener('click', () => {
     const form = document.querySelector('#contact-form');
     const type = form.querySelector('[name="type"]');
@@ -35,7 +38,9 @@
       type.appendChild(option);
     }
     type.value = selectedLabel;
-    form.querySelector('[name="vision"]').value = "I'm interested in a " + selectedLabel.toLowerCase() + ' project. ';
+    form.querySelector('[name="vision"]').value = document.documentElement.lang === 'sq'
+      ? 'Më intereson një projekt në kategorinë “' + selectedLabel + '”. '
+      : "I'm interested in a " + selectedLabel.toLowerCase() + ' project. ';
   });
   group.hidden = false;
   selectFilter();

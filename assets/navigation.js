@@ -28,7 +28,7 @@
   function dismissMenu() {
     nav.classList.remove('open');
     toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'Open navigation');
+    toggle.setAttribute('aria-label', siteLanguage.t('Open navigation'));
   }
   document.addEventListener('click', event => {
     if (!header.contains(event.target)) dismissMenu();

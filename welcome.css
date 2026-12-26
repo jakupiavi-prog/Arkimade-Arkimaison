@@ -11,7 +11,11 @@ a:focus-visible{outline:2px solid currentColor;outline-offset:7px}
 .panel-image,.architecture-image,.panel-overlay{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
 .panel-image{filter:grayscale(1);opacity:.27;object-position:57% center;transition:transform 1s ease,opacity 1s ease}
 .architecture-image{top:auto;bottom:0;height:48%;opacity:.25;overflow:hidden;transition:transform 1s ease,opacity 1s ease}
-.architecture-image img{position:absolute;width:150%;max-width:none;left:-22%;top:-50%;filter:grayscale(1)}
+/* Keep the source screenshot's English captions outside the photograph. */
+.architecture-image{container-type:size}
+.architecture-image img{position:absolute;width:max(150%,315cqh);max-width:none;left:50%;top:50%;transform:translate(-50%,-29%);filter:grayscale(1)}
+.made .panel-top{padding-right:24px}
+.maison .panel-top{padding-left:24px}
 .maison .panel-overlay{background:linear-gradient(180deg,#282828c9 0%,#28282875 50%,#282828e8 100%)}
 .made .panel-overlay{background:linear-gradient(180deg,#e8e8e4 0%,#e8e8e4f5 44%,#e8e8e450 100%)}
 .panel-top,.panel-bottom{display:flex;justify-content:space-between;align-items:center;gap:18px;position:relative}

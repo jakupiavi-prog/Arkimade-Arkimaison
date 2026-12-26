@@ -1,11 +1,12 @@
 const $ = selector => document.querySelector(selector);
 const brand = document.body.dataset.brand || 'Arkimade';
 const interior = brand === 'Arkimaison';
+const {t} = siteLanguage;
 const projects = JSON.parse(document.querySelector('#studio-data').textContent);
 function closeMenu() {
   $('.header nav').classList.remove('open');
   $('.menu-button').setAttribute('aria-expanded','false');
-  $('.menu-button').setAttribute('aria-label','Open navigation');
+  $('.menu-button').setAttribute('aria-label',siteLanguage.t('Open navigation'));
 }
 function openDialog(id) {
   document.querySelectorAll('dialog[open]').forEach(dialog => dialog.close());
@@ -40,22 +41,22 @@ function projectGallery(project, node) {
     picture.className = image.crop ? 'crop' : 'crop cms-photo';
     for (const [key,value] of Object.entries(image.crop || {})) picture.style.setProperty('--'+key,value);
     photo.src = image.src;
-    photo.alt = image.alt || project.name + ' — photo ' + (index+1);
+    photo.alt = t(image.alt) || t(project.name) + (document.documentElement.lang==='sq' ? ' — foto ' : ' — photo ') + (index+1);
     count.textContent = (index+1) + ' / ' + images.length;
   }
   show(0);
   if (images.length === 1) return frame;
   const controls = node('div','','slide-controls');
   const previous = node('button','←'), next = node('button','→');
-  previous.setAttribute('aria-label','Previous photo');
-  next.setAttribute('aria-label','Next photo');
+  previous.setAttribute('aria-label',siteLanguage.t('Previous photo'));
+  next.setAttribute('aria-label',siteLanguage.t('Next photo'));
   count.setAttribute('aria-live','polite');
   controls.append(previous,count,next,play);
   frame.append(controls);
   function stop() {
     clearInterval(timer);
     timer = null;
-    play.textContent = 'Play';
+    play.textContent = t('Play');
     count.setAttribute('aria-live','polite');
   }
   function move(step) {stop();show(step);}
@@ -63,7 +64,7 @@ function projectGallery(project, node) {
   next.onclick = () => move(1);
   play.onclick = () => {
     if (timer) return stop();
-    play.textContent = 'Pause';
+    play.textContent = t('Pause');
     count.setAttribute('aria-live','off');
     timer = setInterval(() => show(1),4000);
   };
@@ -92,7 +93,7 @@ function projectGallery(project, node) {
 document.querySelectorAll('[data-project]').forEach(button=>button.addEventListener('click',()=>{
   const project=projects[Number(button.dataset.project)];
   if (!project) return;
-  const node=(tag,text,className)=>{const element=document.createElement(tag);if(text)element.textContent=text;if(className)element.className=className;return element;};
+  const node=(tag,text,className)=>{const element=document.createElement(tag);if(text)element.textContent=t(text);if(className)element.className=className;return element;};
   const picture=projectGallery(project,node);
   const detail=node('div','','project-detail');
   detail.append(node('span',interior?'INTERIOR DESIGN':'ARCHITECTURE','eyebrow'),node('h2',project.name),node('p',project.description));
@@ -102,14 +103,14 @@ document.querySelectorAll('[data-project]').forEach(button=>button.addEventListe
   detail.append(meta,discuss);$('#project-content').replaceChildren(picture,detail);
   $('#similar-project').addEventListener('click',()=>{
     openDialog('#contact-dialog');
-    $('#contact-form [name=vision]').value="I'm interested in a project inspired by "+project.name+'. ';
+    $('#contact-form [name=vision]').value=(document.documentElement.lang==='sq' ? 'Më intereson një projekt i frymëzuar nga ' : "I'm interested in a project inspired by ")+t(project.name)+'. ';
   });
   openDialog('#project-dialog');
 }));
 $('.menu-button').addEventListener('click',()=>{
   const expanded=$('.header nav').classList.toggle('open');
   $('.menu-button').setAttribute('aria-expanded',String(expanded));
-  $('.menu-button').setAttribute('aria-label',expanded?'Close navigation':'Open navigation');
+  $('.menu-button').setAttribute('aria-label',siteLanguage.t(expanded?'Close navigation':'Open navigation'));
 });
 document.querySelectorAll('.header nav a').forEach(link=>link.addEventListener('click',closeMenu));
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});
@@ -117,7 +118,9 @@ let briefUrl;
 $('#contact-form').addEventListener('submit',event=>{
   event.preventDefault();
   const data=new FormData(event.target);
-  const text=brand.toUpperCase()+' — '+(interior?'INTERIOR DESIGN':'ARCHITECTURAL')+' PROJECT BRIEF\n\nName: '+data.get('name')+'\nEmail: '+data.get('email')+'\nProject type: '+data.get('type')+'\nLocation: '+data.get('location')+'\n\nVISION\n'+data.get('vision')+'\n\nPrepared with the '+brand+' concept website. This brief has not been sent.\n';
+  const text=document.documentElement.lang==='sq'
+    ? brand.toUpperCase()+' — PËRMBLEDHJE E PROJEKTIT '+(interior?'TË DIZAJNIT TË BRENDSHËM':'ARKITEKTUROR')+'\n\nEmri: '+data.get('name')+'\nEmail: '+data.get('email')+'\nLloji i projektit: '+data.get('type')+'\nVendndodhja: '+data.get('location')+'\n\nVIZIONI\n'+data.get('vision')+'\n\nPërgatitur në faqen e '+brand+'. Kjo përmbledhje nuk është dërguar.\n'
+    : brand.toUpperCase()+' — '+(interior?'INTERIOR DESIGN':'ARCHITECTURAL')+' PROJECT BRIEF\n\nName: '+data.get('name')+'\nEmail: '+data.get('email')+'\nProject type: '+data.get('type')+'\nLocation: '+data.get('location')+'\n\nVISION\n'+data.get('vision')+'\n\nPrepared with the '+brand+' concept website. This brief has not been sent.\n';
   if(briefUrl)URL.revokeObjectURL(briefUrl);
   briefUrl=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
   $('#download-brief').href=briefUrl;

@@ -4,6 +4,6 @@
   menu.addEventListener('click', () => {
     const open = nav.classList.toggle('open');
     menu.setAttribute('aria-expanded', String(open));
-    menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    menu.setAttribute('aria-label', siteLanguage.t(open ? 'Close navigation' : 'Open navigation'));
   });
 })();

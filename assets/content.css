@@ -2,7 +2,7 @@
 .brand-page .crop.cms-photo{position:relative;overflow:hidden}
 .brand-page .crop.cms-photo img,.brand-page .project-card .crop.cms-photo img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;transform:none}
 .brand-page .hero-image.cms-photo{aspect-ratio:817/378}
-.brand-page .collection-image.cms-photo{aspect-ratio:484/294}
+.brand-page .collection-image.cms-photo{aspect-ratio:484/294;width:100%;min-width:0}
 .brand-page .project-image.cms-photo{aspect-ratio:1}
 .made-page .project-image.cms-photo{aspect-ratio:4/3}
 .cms-contact-details{display:flex;flex-wrap:wrap;gap:16px 28px;margin-top:28px;font:inherit;font-size:16px;line-height:1.6}
@@ -90,3 +90,24 @@
 .slide-controls button:last-child{width:72px;font-size:13px}
 .slide-controls button:hover{background:var(--brand-ink);color:var(--brand-bg)}
 .project-gallery:has(.slide-controls) .crop.cms-photo img{object-fit:contain;background:#171817}
+
+/* Language switcher shared by the studio selector and public headers. */
+.language-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 11px;border-radius:24px;border:1px solid var(--brand-rule,#ddd);background:var(--brand-bg,#faf9f5);color:var(--brand-ink,#272822);font:600 11px Arial,sans-serif;letter-spacing:.05em;cursor:pointer}
+.language-toggle img{display:block;width:21px;height:16px;object-fit:cover;border-radius:2px}
+.language-toggle:hover{border-color:currentColor}
+.language-toggle:focus-visible{outline:2px solid #879879;outline-offset:3px}
+body>.language-toggle{position:absolute;top:max(22px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:5;box-shadow:0 2px 14px #0001}
+.brand-page .header{grid-template-columns:auto 1fr auto auto}
+@media(max-width:900px){
+ .header .language-toggle{padding:0 8px;gap:5px}
+ body>.language-toggle{top:max(10px,env(safe-area-inset-top))}
+}
+@media(max-width:400px){
+ .brand-page .header{gap:4px;padding:0 3%}
+ .header .language-toggle{font-size:0;gap:0;padding:0;width:40px}
+}
+@media(max-width:700px){
+ html[lang=sq] .made-page h1{font-size:9.4vw}
+ html[lang=sq] .made-page .hero-copy>span{letter-spacing:.04em}
+ html[lang=sq] .maison-page .hero-caption{font-size:9px}
+}
