@@ -57,4 +57,6 @@ Contact details appear inside the footer of each studio’s main page and Staff 
 
 ### Project slideshows
 
+Automatic project translation runs when you choose **Keep changes**. Write in Albanian or English and the CMS stores both versions for the public language switcher, including project details and photo descriptions. Set the server-only `GOOGLE_TRANSLATE_API_KEY` environment variable in Vercel to a key with Google Cloud Translation API enabled, then redeploy. Project text is sent to Google for translation. Existing translations are reused until project text changes. If translation fails, edits stay open so you can retry. Publishing and photo storage continue through the existing CMS connection.
+
 In either studio, open a project and choose **Add photos**. Select one or more files. Use **Make cover** to choose the project card image, **Earlier** or **Later** to set the order, and **Photo details** to add descriptions. Choose **Keep changes**, then **Publish changes**. Visitors can open a project and use the arrows, swipe, or select **Play**. Single photos appear without slideshow controls.

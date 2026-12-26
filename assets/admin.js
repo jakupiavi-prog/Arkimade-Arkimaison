@@ -272,7 +272,7 @@
       if (next >= 0 && next < projects.length) {[projects[index],projects[next]] = [projects[next],projects[index]];changed();render();}
     }
   });
-  $('#project-form').addEventListener('submit', event => {
+  $('#project-form').addEventListener('submit', async event => {
     event.preventDefault();if (state.busy) return;
     if (draft.photos.some(image => !image.src.trim())) {
       alert('Add a photo or enter its image address before saving.');return;
@@ -281,6 +281,21 @@
     draft.image = photos[0];
     draft.gallery = photos.slice(1);
     delete draft.photos;
+    state.busy = true;refreshState();
+    message('Translating the project into Albanian and English…');
+    try {
+      const content = structuredClone(state.content);
+      const index = projectIndex < 0 ? content.studios[state.page].projects.length : projectIndex;
+      content.studios[state.page].projects[index] = draft;
+      const result = await api('translate','POST',{content,brand:state.page,index});
+      if (!result.project) throw new Error('The project could not be translated. Please try again.');
+      draft = result.project;
+    } catch (failure) {
+      draft.photos = [draft.image,...(draft.gallery||[])];
+      state.busy = false;refreshState();message(failure.message,true);
+      alert(failure.message);return;
+    }
+    state.busy = false;
     if (projectIndex < 0) current().projects.push(draft);else current().projects[projectIndex] = draft;
     draftDirty = false;draft = null;$('#project-editor').close();changed();render();
   });

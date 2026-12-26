@@ -48,6 +48,12 @@ function render(html, content, file) {
   html = block(html, 'staff', (source.staff || []).map(member => `<article class="staff-card"><div class="staff-identity"><h2>${escape(member.name)}</h2>${member.role ? '<p class="staff-role">' + escape(member.role) + '</p>' : ''}</div>${member.bio ? '<p class="staff-bio">' + lines(member.bio) + '</p>' : ''}</article>`).join('') || '<div class="staff-empty"><h2>Good work begins with people.</h2><p>Get to know the voices, ideas, and experience behind our studio. Team introductions are coming soon.</p></div>');
   html = block(html, 'contactDetails', contactDetails(source));
   html = block(html, 'projectData', `<script id="studio-data" type="application/json">${JSON.stringify(source.projects).replace(/</g, '\\u003c')}</script>`);
+  const translations = {en:{},sq:{}};
+  for (const project of source.projects) {
+    for (const lang of ['en','sq']) Object.assign(translations[lang],project.translations?.[lang] || {});
+  }
+  html = html.replace('<script src="assets/language.js">',
+    '<script id="project-translations" type="application/json">' + JSON.stringify(translations).replace(/</g,'\\u003c') + '</script><script src="assets/language.js">');
   return html;
 }
 const exported = {render, escape, picture};

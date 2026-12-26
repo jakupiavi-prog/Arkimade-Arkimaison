@@ -37,6 +37,10 @@ function dashboard(configured) {
     if(action==='status')return response({configured,authenticated:false});
     if(action==='login') {assert.equal(JSON.parse(options.body).password,'owner-fixture');return response({ok:true});}
     if(action==='content'&&options.method==='GET')return response({content:structuredClone(seed),sha:'a'.repeat(40)});
+    if(action==='translate') {
+      const {content,brand,index}=JSON.parse(options.body);
+      return response({project:content.studios[brand].projects[index]});
+    }
     if(action==='content'&&options.method==='PUT'){published=JSON.parse(options.body);return response({sha:'b'.repeat(40),message:'Changes saved.'});}
     throw Error('Unexpected CMS request: '+url);
   }};

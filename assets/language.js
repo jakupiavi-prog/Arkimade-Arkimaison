@@ -203,7 +203,10 @@ const siteLanguage = (() => {
     try {return localStorage.getItem(key) === 'sq' ? 'sq' : 'en';}
     catch {return root.lang;}
   };
-  const t = text => root.lang === 'sq' && Object.hasOwn(sq,text) ? sq[text] : text;
+  const projectCopy = JSON.parse(document.querySelector('#project-translations')?.textContent || '{"en":{},"sq":{}}');
+  const known = text => Object.hasOwn(sq,text) || Object.hasOwn(projectCopy.en,text) || Object.hasOwn(projectCopy.sq,text);
+  const t = text => Object.hasOwn(projectCopy[root.lang],text) ? projectCopy[root.lang][text]
+    : root.lang === 'sq' && Object.hasOwn(sq,text) ? sq[text] : text;
   const button = document.createElement('button');
   button.className = 'language-toggle';
   button.type = 'button';
@@ -218,7 +221,7 @@ const siteLanguage = (() => {
     const node = walker.currentNode;
     if (node.parentElement.closest('script,style')) continue;
     const source = node.data.trim();
-    if (Object.hasOwn(sq,source)) {
+    if (known(source)) {
       const original = node.data;
       entries.push(() => {node.data = original.replace(source,()=>t(source));});
     }
@@ -227,7 +230,7 @@ const siteLanguage = (() => {
     document.querySelectorAll(selector).forEach(element => {
       const attr = selector.startsWith('[') ? selector.slice(1,-1) : selector === 'title' ? 'textContent' : 'content';
       const source = attr.includes('-') ? element.getAttribute(attr) : element[attr];
-      if (Object.hasOwn(sq,source)) entries.push(() => {
+      if (known(source)) entries.push(() => {
         if (attr.includes('-')) element.setAttribute(attr,t(source));
         else element[attr] = t(source);
       });

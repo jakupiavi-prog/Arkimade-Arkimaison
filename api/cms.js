@@ -120,6 +120,14 @@ module.exports = async function cms(req, res) {
       try {content = validateContent(JSON.parse(Buffer.from(file.content, 'base64').toString('utf8')));} catch {throw error(502, 'The saved website content could not be opened. Ask the site administrator to check content/site.json.');}
       return send(200, {content, sha:file.sha});
     }
+    if (action === 'translate' && req.method === 'POST') {
+      const input = await body(req,350000);
+      const content = validateContent(input.content);
+      const project = content.studios[input.brand]?.projects[input.index];
+      if (!project) throw error(400,'Select a project to translate.');
+      const translated = await require('../lib/translate.cjs').translateProject(project);
+      return send(200,{project:translated});
+    }
     if (action === 'content' && req.method === 'PUT') {
       const input = await body(req, 350000);
       if (!/^[a-f0-9]{40}$/.test(input?.sha || '')) throw error(400, 'Reload the editor before publishing.');
